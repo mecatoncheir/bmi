@@ -1,0 +1,39 @@
+{
+  "name": "@mecatoncheir/bmi",
+  "version": "1.0.0",
+  "description": "BMI（Body Mass Index）計算と評価を行うJavaScriptライブラリ",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "lint": "eslint .",
+    "prepare": "npm run test && npm run lint"
+  },
+  "keywords": [
+    "bmi",
+    "body-mass-index",
+    "health",
+    "medical",
+    "calculator",
+    "nutrition",
+    "fitness"
+  ],
+  "author": "mecatoncheir",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "eslint": "^8.57.1",
+    "globals": "^16.3.0",
+    "jest": "^29.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mecatoncheir/bmi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mecatoncheir/bmi/issues"
+  },
+  "homepage": "https://github.com/mecatoncheir/bmi#readme"
+}
