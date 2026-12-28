@@ -1,15 +1,14 @@
 # @mecatoncheir/bmi
 
-BMI（Body Mass Index）計算と評価を行うJavaScriptライブラリです。
+BMI（Body Mass Index）を計算し、日本肥満学会の基準で判定する JavaScript ライブラリです。
 
-## 特徴
+- 日本肥満学会の基準による6つの判定（低体重〜肥満4度）
+- 複数のデータをまとめて計算
+- 標準体重（BMI 22）の計算
+- 型定義つき（TypeScript）
+- 依存なし・Node 18 以上
 
-- 精確なBMI計算
-- 日本の肥満学会基準に基づく判定
-- 複数データの一括処理対応
-- 標準体重計算機能
-- TypeScript対応（型定義付き）
-- 軽量（依存関係なし）
+> 健康管理や教育のための計算です。診断の代わりにはなりません。判定は BMI だけによるもので、肥満症かどうかは医師が判断します。
 
 ## インストール
 
@@ -17,121 +16,79 @@ BMI（Body Mass Index）計算と評価を行うJavaScriptライブラリです�
 npm install @mecatoncheir/bmi
 ```
 
-## 基本的な使用方法
+## 使い方
 
 ```javascript
 const { calculateBMI } = require('@mecatoncheir/bmi');
 
-// 身長170cm、体重65kgの場合
-const result = calculateBMI(170, 65);
-
-console.log(result);
-// {
-//   bmi: 22.49,
-//   category: "普通体重",
-//   height: 170,
-//   weight: 65,
-//   timestamp: "2025-08-13T12:00:00.000Z"
-// }
+calculateBMI(170, 65);
+// { bmi: 22.49, category: '普通体重', height: 170, weight: 65 }
 ```
 
-## API リファレンス
+## 判定の基準
 
-### calculateBMI(heightCm, weightKg)
+| BMI | 判定 |
+|---|---|
+| 18.5 未満 | 低体重（やせ型） |
+| 18.5 以上 25 未満 | 普通体重 |
+| 25 以上 30 未満 | 肥満（1度） |
+| 30 以上 35 未満 | 肥満（2度） |
+| 35 以上 40 未満 | 肥満（3度） |
+| 40 以上 | 肥満（4度） |
 
-BMIを計算し、カテゴリ判定を行います。
+判定には、小数第2位に丸めた BMI を使います（表示される値と判定がそろいます）。
 
-**パラメータ:**
-- `heightCm` (number): 身長（cm）
-- `weightKg` (number): 体重（kg）
+## API
 
-**戻り値:**
-- 成功時: `{bmi: number, category: string, height: number, weight: number, timestamp: string}`
-- エラー時: `null`
+### `calculateBMI(heightCm, weightKg)`
 
-**BMI判定基準:**
-- 18.5未満: 低体重（やせ型）
-- 18.5以上25未満: 普通体重
-- 25以上30未満: 肥満（1度）
-- 30以上: 肥満（2度以上）
+- `heightCm`: 身長（cm）。30〜300 の数
+- `weightKg`: 体重（kg）。1〜700 の数
+- 戻り値: `{ bmi, category, height, weight }`。入力が正しくないときは `null`
 
-### calculateMultipleBMI(dataArray)
+数ではない値（`"170"` のような文字も）・`NaN`・`Infinity`・範囲の外の値は、入力の誤りとして `null` を返します。
 
-複数のBMI値を一度に計算します。
+```javascript
+const result = calculateBMI(0, 65);
+if (result === null) {
+  console.log('身長か体重の入力が正しくありません');
+}
+```
 
-**パラメータ:**
-- `dataArray` (Array): `[{height: number, weight: number}, ...]` の配列
+### `calculateMultipleBMI(dataArray)`
 
-**使用例:**
+`[{ height, weight }, ...]` をまとめて計算します。正しくない行は `{ error: '身長または体重が不正です', data }` になります。配列でないときは `TypeError` を投げます。
+
 ```javascript
 const { calculateMultipleBMI } = require('@mecatoncheir/bmi');
 
-const data = [
-    { height: 170, weight: 65 },
-    { height: 160, weight: 50 },
-    { height: 180, weight: 80 }
-];
-
-const results = calculateMultipleBMI(data);
-console.log(results); // 3つの計算結果の配列
+calculateMultipleBMI([
+  { height: 170, weight: 65 },
+  { height: 160 },
+]);
+// [ { bmi: 22.49, ... }, { error: '身長または体重が不正です', data: { height: 160 } } ]
 ```
 
-### calculateStandardWeight(heightCm)
+### `calculateStandardWeight(heightCm)`
 
-標準体重を計算します（BMI=22として計算）。
-
-**パラメータ:**
-- `heightCm` (number): 身長（cm）
-
-**戻り値:**
-- 成功時: `number` (標準体重kg)
-- エラー時: `null`
-
-**使用例:**
-```javascript
-const { calculateStandardWeight } = require('@mecatoncheir/bmi');
-
-const standardWeight = calculateStandardWeight(170);
-console.log(standardWeight); // 63.58
-```
-
-### getBMICategories()
-
-BMIカテゴリの一覧を取得します。
-
-**戻り値:**
-カテゴリ情報の配列
-
-## エラーハンドリング
+BMI が 22 になる体重（kg）を返します。身長が正しくないときは `null` です。
 
 ```javascript
-const { calculateBMI } = require('@mecatoncheir/bmi');
-
-const result = calculateBMI(0, 65); // 無効な身長
-if (result === null) {
-    console.log('入力値が無効です');
-} else {
-    console.log(`BMI: ${result.bmi}`);
-}
+calculateStandardWeight(170); // 63.58
 ```
+
+### `getBMICategories()`
+
+判定の段の一覧を返します。`{ minValue, maxValue, category }` の配列で、下限は「以上」、上限は「未満」です。一番下の段の下限と、一番上の段の上限は `null` です。
+
+## 1.0.0 からの変更
+
+結果が変わる変更があります（判定の段・`timestamp` を外した・入力の確かめ）。くわしくは [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## ライセンス
 
 MIT
 
-## 貢献
+## 問い合わせ
 
-プルリクエストや issue の報告を歓迎します。
-
-## サポート
-
-- GitHub Issues: https://github.com/mecatoncheir/bmi/issues
-- Email: mecatoncheir@gmail.com
-
-## 更新履歴
-
-### 1.0.0
-- 初回リリース
-- BMI計算機能
-- 複数データ処理機能
-- 標準体重計算機能
+GitHub Issues: https://github.com/mecatoncheir/bmi/issues

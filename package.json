@@ -1,12 +1,17 @@
 {
   "name": "@mecatoncheir/bmi",
-  "version": "1.0.0",
-  "description": "BMI（Body Mass Index）計算と評価を行うJavaScriptライブラリ",
+  "version": "2.0.0",
+  "description": "BMI（Body Mass Index）の計算と、日本肥満学会の基準（低体重〜肥満4度）による判定を行う JavaScript ライブラリ（型定義つき・依存なし）",
   "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "jest",
-    "lint": "eslint .",
-    "prepare": "npm run test && npm run lint"
+    "test": "node --test",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
     "bmi",
@@ -15,22 +20,18 @@
     "medical",
     "calculator",
     "nutrition",
-    "fitness"
+    "obesity",
+    "肥満度",
+    "標準体重"
   ],
   "author": "mecatoncheir",
   "license": "MIT",
-  "devDependencies": {
-    "@eslint/js": "^9.33.0",
-    "eslint": "^8.57.1",
-    "globals": "^16.3.0",
-    "jest": "^29.0.0"
-  },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mecatoncheir/bmi.git"
+    "url": "git+https://github.com/mecatoncheir/bmi.git"
   },
   "bugs": {
     "url": "https://github.com/mecatoncheir/bmi/issues"
